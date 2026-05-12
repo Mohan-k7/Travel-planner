@@ -1,0 +1,84 @@
+<div class="main-wrapper bg-light min-vh-100 d-flex flex-column">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <ng-container *ngIf="loading">
+      <div class="text-center py-5">
+        <div class="spinner-border" role="status"></div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading">
+      <div class="card shadow-lg">
+        <div class="card-body p-4">
+          <ng-container *ngIf="success">
+            <div class="text-center">
+              <h4 class="text-success mb-4">Ticket Updated Successfully!</h4>
+              <button class="btn btn-primary" (click)="goBack()">Back to Dashboard</button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!success">
+            <h3 class="mb-4">Resolve Support Ticket #{{ ticketId }}</h3>
+
+            <div *ngIf="error" class="alert alert-danger mb-4">{{ error }}</div>
+
+            <div class="mb-4">
+              <h5>Ticket Details</h5>
+              <p><strong>User ID:</strong> {{ ticket?.userId }}</p>
+              <p><strong>Booking ID:</strong> {{ ticket?.bookingId }}</p>
+              <p><strong>Issue:</strong> {{ ticket?.issue }}</p>
+              <p><strong>Status:</strong> {{ ticket?.status }}</p>
+              <p><strong>Created:</strong> {{ ticket?.createdDate | date:'short' }}</p>
+            </div>
+
+            <form [formGroup]="resolveForm" (ngSubmit)="onSubmit()">
+              <div class="mb-4">
+                <label class="form-label">Update Status</label>
+                <select class="form-select" [(ngModel)]="status" name="status" required>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Agent Response</label>
+                <textarea
+                  class="form-control"
+                  rows="5"
+                  [(ngModel)]="agentResponse"
+                  name="agentResponse"
+                  required
+                  placeholder="Enter your response to the user's issue..."
+                ></textarea>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Resolution Notes <span class="text-danger">*</span></label>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  formControlName="resolutionNotes"
+                  required
+                  placeholder="Enter resolution notes (required)"
+                ></textarea>
+              </div>
+
+              <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary" [disabled]="submitting">
+                  {{ submitting ? 'Updating...' : 'Update Ticket' }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="goBack()" [disabled]="submitting">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <app-footer></app-footer>
+</div>

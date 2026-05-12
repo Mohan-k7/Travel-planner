@@ -1,0 +1,39 @@
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card p-4 shadow-lg">
+          <div class="card-body">
+            <h2 class="text-center mb-4">Pay with UPI</h2>
+            <p *ngIf="paymentResponse" class="text-center mb-4 lead">
+              Amount: <strong>₹{{ paymentResponse?.amount?.toFixed(2) }}</strong>
+            </p>
+            <form [formGroup]="form" (ngSubmit)="handleSubmit()">
+              <div class="mb-4">
+                <label class="form-label">UPI ID:</label>
+                <input type="text" class="form-control" formControlName="upiId" placeholder="username@upi" />
+                <div class="form-text text-muted">
+                  Enter your UPI ID in the format: username&#64;upi
+                </div>
+              </div>
+              <div *ngIf="validationError" class="alert alert-danger mb-3">
+                {{ validationError }}
+              </div>
+              <div class="d-grid gap-2">
+                <button class="btn btn-primary" type="submit" [disabled]="localLoading">
+                  <ng-container *ngIf="localLoading; else payLabel">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Processing...
+                  </ng-container>
+                  <ng-template #payLabel>Pay Now</ng-template>
+                </button>
+                <button class="btn btn-secondary" type="button" (click)="goBack()">Back to Payment Methods</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>

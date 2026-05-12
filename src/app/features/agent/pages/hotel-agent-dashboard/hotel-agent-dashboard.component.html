@@ -1,0 +1,366 @@
+
+                   
+<div style="min-height: 100vh; display: flex; flex-direction: column; background-color: #FFF3E0;">
+  <app-agent-header></app-agent-header>
+
+  <main style="flex: 1; padding: 24px;">
+    <div class="container">
+      <h1 class="text-center mb-4" style="color: #000000;">Hotel Management Dashboard</h1>
+
+      <div *ngIf="error" class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+
+      <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'bookings'" (click)="setActiveTab('bookings')">
+            My Bookings
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'hotel'" (click)="setActiveTab('hotel')">
+            My Hotel
+          </button>
+        </li>
+        <li *ngIf="hotelId !== 0" class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'rooms'" (click)="setActiveTab('rooms')">
+            My Rooms
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'tickets'" (click)="setActiveTab('tickets')">
+            My Tickets
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Bookings Tab -->
+        <div class="tab-pane fade" [class.show]="activeTab === 'bookings'" [class.active]="activeTab === 'bookings'">
+          <div class="bg-white rounded p-4">
+            <h2 class="mb-4">Recent Bookings</h2>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Room</th>
+                    <th>Amount</th>
+                    <th>Booking Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let booking of bookings">
+                    <td>{{ booking.bookingId }}</td>
+                    <td>{{ booking.room.roomName }}</td>
+                    <td>{{ booking.totalAmount }}</td>
+                    <td>{{ booking.bookingDate | date }}</td>
+                    <td>{{ booking.status }}</td>
+                  </tr>
+                </tbody>
+
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hotel Tab -->
+        <div class="tab-pane fade" [class.show]="activeTab === 'hotel'" [class.active]="activeTab === 'hotel'">
+          <div class="bg-white rounded p-4">
+            <ng-container *ngIf="hotelId === 0; else existingHotel">
+              <h2 class="mb-4">Add Your Hotel</h2>
+              <form [formGroup]="hotelForm" (ngSubmit)="handleHotelSubmit()">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Hotel Name:</label>
+                    <input type="text" class="form-control" formControlName="name" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Location:</label>
+                    <input type="text" class="form-control" formControlName="location" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Hotel Type:</label>
+                    <select class="form-select" formControlName="type" required>
+                      <option value="">Select hotel type</option>
+                      <option value="Luxury">Luxury</option>
+                      <option value="Business">Business</option>
+                      <option value="Resort">Resort</option>
+                      <option value="Boutique">Boutique</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Lower Cost:</label>
+                    <input type="number" class="form-control" formControlName="lowerCost" required min="0" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Upper Cost:</label>
+                    <input type="number" class="form-control" formControlName="upperCost" required min="0" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Cost Range:</label>
+                    <input type="number" class="form-control" formControlName="costRange" required min="0" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-warning mt-4" [disabled]="loading">
+                  {{ loading ? 'Saving...' : 'Add Hotel' }}
+                </button>
+              </form>
+            </ng-container>
+
+            <ng-template #existingHotel>
+              <div class="card">
+                <div class="card-body">
+                  <div class="mb-3">
+                    <h2 class="card-title">{{ hotel?.hotelName }}</h2>
+                  </div>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <p class="mb-1"><strong>Location:</strong></p>
+                      <p>{{ hotel?.location }}</p>
+                    </div>
+                    <div class="col-md-6">
+                      <p class="mb-1"><strong>Type:</strong></p>
+                      <p>{{ hotel?.type }}</p>
+                    </div>
+                    <div class="col-md-6">
+                      <p class="mb-1"><strong>Price Range:</strong></p>
+                      <p>₹{{ hotel?.lowerCost }} - ₹{{ hotel?.upperCost }}</p>
+                    </div>
+                    <div class="col-md-6">
+                      <p class="mb-1"><strong>Cost Range:</strong></p>
+                      <p>₹{{ hotel?.costRange }}</p>
+                    </div>
+                  </div>
+
+                  <!-- Hotel Images Section -->
+                  <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h3>Hotel Images</h3>
+                      <div>
+                        <input type="file" multiple accept="image/*" (change)="handleImageUpload($event)" class="d-none"
+                          id="imageUpload" />
+                        <label for="imageUpload" class="btn btn-warning" style="cursor: pointer;">
+                          Add Images
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="row g-4">
+                      <div *ngFor="let image of hotelImages" class="col-md-4 col-lg-3">
+                        <div class="card h-100">
+                          <img src="data:{{ image.contentType }};base64,{{ image.imageData }}" class="card-img-top"
+                            alt="Hotel image" style="height: 200px; object-fit: cover;" />
+                          <div class="card-body">
+                            <button class="btn btn-danger btn-sm w-100" (click)="handleDeleteImage(image.id)"
+                              [disabled]="loading">
+                              Delete Image
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div *ngIf="hotelImages.length === 0" class="alert alert-info">
+                      No images uploaded yet.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- Rooms Tab -->
+        <div class="tab-pane fade" [class.show]="activeTab === 'rooms'" [class.active]="activeTab === 'rooms'">
+          <div class="bg-white rounded p-4">
+            <h2 class="mb-4">Hotel Rooms</h2>
+
+            <div class="row g-4">
+              <div *ngFor="let room of hotel?.rooms" class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                      <h5 class="card-title">Room {{ room.roomName }}</h5>
+                      <button class="btn btn-danger btn-sm" (click)="handleDeleteRoom(room.roomId)"
+                        [disabled]="loading">
+                        Delete
+                      </button>
+                    </div>
+
+                    <!-- Room Images Section -->
+                    <div class="mb-3">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Room Images</h6>
+                        <div>
+                          <input type="file" multiple accept="image/*" (change)="handleRoomImageUpload(room.roomId, $event)"
+                            class="d-none" id="imageUpload-{{ room.roomId }}" />
+                          <label for="imageUpload-{{ room.roomId }}" class="btn btn-warning btn-sm"
+                            style="cursor: pointer;">
+                            Add Images
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="row g-2">
+                        <div *ngFor="let image of roomImages[room.roomId]" class="col-6">
+                          <div class="card">
+                            <img src="data:{{ image.contentType }};base64,{{ image.imageData }}" class="card-img-top"
+                              alt="Room image" style="height: 100px; object-fit: cover;" />
+                            <div class="card-body p-2">
+                              <button class="btn btn-danger btn-sm w-100"
+                                (click)="handleDeleteRoomImage(room.roomId, image.id)" [disabled]="loading">
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div *ngIf="!roomImages[room.roomId] || roomImages[room.roomId].length === 0"
+                        class="text-muted small mt-2">
+                        No images uploaded yet
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <span class="badge bg-primary me-2">{{ room.roomType }}</span>
+                      <span class="badge bg-success">₹{{ room.pricePerNight }}/night</span>
+                    </div>
+                    <div class="mb-3">
+                      <p class="mb-1"><strong>Max Occupancy:</strong> {{ room.maxOccupancy }} persons</p>
+                      <p class="mb-1"><strong>Food Option:</strong> {{ room.foodOption }}</p>
+                    </div>
+                    <div class="mb-3">
+                      <p class="mb-1"><strong>Amenities:</strong></p>
+                      <div class="d-flex flex-wrap gap-2">
+                        <span *ngFor="let amenity of room.ammenities" class="badge bg-secondary">{{ amenity }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="!hotel?.rooms || hotel?.rooms?.length === 0" class="alert alert-info mb-4">
+              No rooms available for this hotel.
+            </div>
+
+            <div class="card mt-4">
+              <div class="card-body">
+                <h3 class="card-title mb-4">Add New Room</h3>
+                <form [formGroup]="roomForm" (ngSubmit)="handleRoomSubmit()">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Room Number:</label>
+                      <input type="text" class="form-control" formControlName="roomName" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Room Type:</label>
+                      <select class="form-select" formControlName="roomType" required>
+                        <option value="">Select room type</option>
+                        <option value="Standard Queen">Standard Queen</option>
+                        <option value="Deluxe King">Deluxe King</option>
+                        <option value="Executive Suite">Executive Suite</option>
+                        <option value="Family Room">Family Room</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Price Per Night:</label>
+                      <input type="number" class="form-control" formControlName="pricePerNight" required min="0" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Max Occupancy:</label>
+                      <input type="number" class="form-control" formControlName="maxOccupancy" required min="1" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Food Option:</label>
+                      <select class="form-select" formControlName="foodOption" required>
+                        <option value="">Select food option</option>
+                        <option value="Room Only">Room Only</option>
+                        <option value="Breakfast Included">Breakfast Included</option>
+                        <option value="All Meals Included">All Meals Included</option>
+                      </select>
+                    </div>
+                    <div class="col-md-12">
+                      <label class="form-label">Amenities:</label>
+                      <div class="mb-3">
+                        <div class="d-flex gap-2">
+                          <input type="text" class="form-control" [(ngModel)]="newAmenity"
+                            [ngModelOptions]="{standalone: true}" placeholder="Enter amenity" (keydown.enter)="$event.preventDefault(); handleAddAmenity($event)" />
+                          <button type="button" class="btn btn-secondary" (click)="handleAddAmenity($event)">
+                            Add
+                          </button>
+                        </div>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span *ngFor="let amenity of roomForm.get('ammenities')?.value" class="badge bg-secondary d-flex align-items-center">
+                          <span class="me-2">{{ amenity }}</span>
+                          <button type="button" class="btn-close btn-close-white" style="font-size: 0.5rem;"
+                            (click)="handleRemoveAmenity(amenity)" aria-label="Remove amenity"></button>
+                        </span>
+                      </div>
+                      <div class="form-text text-muted">Add amenities one by one. Press Enter or click Add button to add
+                        an amenity.</div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-warning mt-4" [disabled]="loading">
+                    {{ loading ? 'Adding...' : 'Add Room' }}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Support Tickets Tab -->
+        <div class="tab-pane fade" [class.show]="activeTab === 'tickets'" [class.active]="activeTab === 'tickets'">
+          <div class="bg-white rounded p-4">
+            <h2 class="mb-4">Support Tickets</h2>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>User</th>
+                    <th>Booking ID</th>
+                    <th>Issue</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let ticket of supportTickets">
+                    <td>{{ ticket.ticketId }}</td>
+                    <td>{{ ticket.userId }}</td>
+                    <td>{{ ticket.bookingId }}</td>
+                    <td>{{ ticket.issue }}</td>
+                    <td>
+                      <span [ngClass]="{
+                        'badge bg-success': ticket.status === 'RESOLVED',
+                        'badge bg-warning': ticket.status === 'IN_PROGRESS',
+                        'badge bg-secondary': ticket.status === 'CLOSED',
+                        'badge bg-info': ticket.status !== 'RESOLVED' && ticket.status !== 'IN_PROGRESS' && ticket.status !== 'CLOSED'
+                      }">{{ ticket.status }}</span>
+                    </td>
+                    <td>{{ ticket.createdDate | date }}</td>
+                    <td>
+                      <a
+                        class="btn btn-primary btn-sm"
+                        [routerLink]="ticket.status !== 'CLOSED' ? ['/agent/resolve-ticket', ticket.ticketId] : null"
+                        [class.disabled]="ticket.status === 'CLOSED'"
+                        tabindex="0"
+                        role="button"
+                        >
+                        {{ ticket.status === 'CLOSED' ? 'Closed' : 'Resolve' }}
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div *ngIf="supportTickets.length === 0" class="text-center py-4">
+                <p class="text-muted">No support tickets found.</p>
+              </div>
+            </div>

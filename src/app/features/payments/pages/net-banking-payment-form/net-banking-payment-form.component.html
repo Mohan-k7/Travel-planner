@@ -1,0 +1,78 @@
+<!-- src/app/features/payments/pages/net-banking-payment-form/net-banking-payment-form.component.html -->
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card p-4 shadow-lg">
+          <div class="card-body">
+            <h2 class="text-center mb-4">Pay with Net Banking</h2>
+            <p *ngIf="paymentResponse" class="text-center mb-4 lead">
+              Amount: <strong>₹{{ paymentResponse.amount?.toFixed(2) }}</strong>
+            </p>
+            <form (ngSubmit)="handleSubmit()" #bankForm="ngForm">
+              <div class="mb-3">
+                <label>Bank Name:</label>
+                <input
+                  type="text"
+                  name="bankName"
+                  class="form-control"
+                  [(ngModel)]="bankDetails.bankName"
+                  required
+                  placeholder="Enter your bank name"
+                />
+              </div>
+              <div class="mb-3">
+                <label>Account Number:</label>
+                <input
+                  type="text"
+                  name="accountNumber"
+                  class="form-control"
+                  [(ngModel)]="bankDetails.accountNumber"
+                  required
+                  placeholder="Enter your account number"
+                />
+              </div>
+              <div class="mb-4">
+                <label>IFSC Code:</label>
+                <input
+                  type="text"
+                  name="ifscCode"
+                  class="form-control"
+                  [(ngModel)]="bankDetails.ifscCode"
+                  required
+                  placeholder="ABCD0123456"
+                  maxlength="11"
+                />
+                <div class="form-text text-muted">
+                  Enter 11-character IFSC code (e.g., HDFC0001234)
+                </div>
+              </div>
+              <div *ngIf="validationError" class="alert alert-danger mb-3">
+                {{ validationError }}
+              </div>
+              <div class="d-grid gap-2">
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  [disabled]="localLoading"
+                >
+                  <span *ngIf="localLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ localLoading ? 'Processing...' : 'Pay Now' }}
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  (click)="goBack()"
+                >
+                  Back to Payment Methods
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>

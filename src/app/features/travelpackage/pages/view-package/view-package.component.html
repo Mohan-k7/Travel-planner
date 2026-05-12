@@ -1,0 +1,265 @@
+<div style="background-color: #FDEFE1; min-height: 100vh">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <!-- Loading -->
+    <ng-container *ngIf="loading">
+      <div class="text-center py-5">
+        <div class="spinner-border" role="status"></div>
+      </div>
+    </ng-container>
+
+    <!-- Error -->
+    <ng-container *ngIf="!loading && error">
+      <div class="alert alert-danger">{{ error }}</div>
+    </ng-container>
+
+    <!-- Content -->
+    <ng-container *ngIf="!loading && !error">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="mb-2">Package Details</h2>
+          <div *ngIf="averageRating > 0" class="bg-light px-3 py-2 rounded-pill d-inline-block">
+            <div class="d-flex align-items-center">
+              <ng-container *ngFor="let color of generateStars(averageRating)">
+                <i class="bi bi-star-fill" [style.color]="color" style="margin-right: 2px;"></i>
+              </ng-container>
+              <span class="ms-2">({{ averageRating.toFixed(1) }})</span>
+            </div>
+          </div>
+          <div *ngIf="averageRating === 0" class="bg-light px-3 py-2 rounded-pill d-inline-block">
+            <span>No ratings yet</span>
+          </div>
+        </div>
+        <div class="text-end">
+          <h3 class="mb-2 text-success">₹{{ packageDetails?.price }}</h3>
+          <button class="btn btn-primary btn-lg" (click)="handleBookNow()" [disabled]="isProcessing">
+            <ng-container *ngIf="isProcessing">
+              <span class="spinner-border spinner-border-sm me-2"></span> Processing...
+            </ng-container>
+            <ng-container *ngIf="!isProcessing">Book Now</ng-container>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4">
+        <li class="nav-item" *ngFor="let tab of ['overview','hotel','room','flight','reviews','itinerary']">
+          <a
+            class="nav-link"
+            [class.active]="activeTab === tab"
+            style="color: #000000"
+            href="#"
+            (click)="setActiveTab(tab); $event.preventDefault()"
+          >
+            {{ tab | titlecase }}
+          </a>
+        </li>
+      </ul>
+
+      <!-- Tab Content -->
+      <div [ngSwitch]="activeTab">
+        <!-- Overview Tab -->
+        <div *ngSwitchCase="'overview'">
+          <div class="card mb-4">
+            <div class="card-body">
+              <h3 class="mb-4">Package Overview</h3>
+              <div class="row">
+                <div class="col-md-6">
+                  <p><i class="bi bi-geo-alt-fill text-danger me-2"></i><strong>From:</strong> {{ departureFlight?.origin }}</p>
+                  <p><i class="bi bi-geo-alt-fill text-success me-2"></i><strong>To:</strong> {{ departureFlight?.destination }}</p>
+                  <p><i class="bi bi-calendar text-info me-2"></i><strong>Date:</strong> {{ departureFlight?.departureDate | date:'mediumDate' }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p><i class="bi bi-clock-fill text-warning me-2"></i><strong>Departure:</strong> {{ departureFlight?.departureTime | date:'shortTime' }}</p>
+                  <p><i class="bi bi-clock-fill text-warning me-2"></i><strong>Arrival:</strong> {{ departureFlight?.arrivalTime | date:'shortTime' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hotel Tab -->
+        <div *ngSwitchCase="'hotel'">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="mb-4">{{ hotel?.hotelName }}</h3>
+              <ngb-carousel *ngIf="hotelImages.length > 0" [interval]="0">
+                <ng-template ngbSlide *ngFor="let image of hotelImages; let i = index">
+                  <img
+                    [src]="'data:' + image.contentType + ';base64,' + image.imageData"
+                    alt="Hotel view {{ i + 1 }}"
+                    style="width: 100%; height: 400px; object-fit: cover;"
+                  />
+                </ng-template>
+              </ngb-carousel>
+              <div class="row mt-4">
+                <div class="col-md-6">
+                  <p><strong>Type:</strong> {{ hotel?.type }}</p>
+                  <p><strong>Location:</strong> {{ hotel?.location }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p><strong>Price Range:</strong></p>
+                  <p class="text-primary fs-5">₹{{ hotel?.lowerCost }} - ₹{{ hotel?.upperCost }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Tab -->
+        <div *ngSwitchCase="'room'">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="mb-4">{{ room?.roomName }}</h3>
+              <ngb-carousel *ngIf="roomImages.length > 0" [interval]="0">
+                <ng-template ngbSlide *ngFor="let image of roomImages; let i = index">
+                  <img
+                    [src]="'data:' + image.contentType + ';base64,' + image.imageData"
+                    alt="Room view {{ i + 1 }}"
+                    style="width: 100%; height: 400px; object-fit: cover;"
+                  />
+                </ng-template>
+              </ngb-carousel>
+              <div class="row mt-4">
+                <div class="col-md-6">
+                  <p><strong>Room Type:</strong> {{ room?.roomType }}</p>
+                  <p><strong>Max Occupancy:</strong> {{ room?.maxOccupancy }} persons</p>
+                  <p><strong>Food Option:</strong> {{ room?.foodOption }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p><strong>Price per Night:</strong></p>
+                  <p class="fs-3 text-success">₹{{ room?.pricePerNight }}</p>
+                  <p><strong>Amenities:</strong></p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span
+                      *ngFor="let amenity of room?.ammenities"
+                      class="badge bg-light text-dark border"
+                      style="padding: 8px 12px; font-size: 0.9rem"
+                    >
+                      {{ amenity }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flight Tab -->
+       <div *ngSwitchCase="'flight'">
+          <ng-container *ngIf="departureFlight">
+            <div class="card mb-4">
+              <div class="card-body">
+                <h3 class="mb-4">Departure Flight</h3>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>From:</strong> {{ departureFlight.origin }}</p>
+                    <p><strong>To:</strong> {{ departureFlight.destination }}</p>
+                    <p><strong>Date:</strong> {{ departureFlight.departureDate | date:'mediumDate' }}</p>
+                  </div>
+                  <div class="col-md-6">
+                    <p><strong>Departure:</strong> {{ departureFlight.departureTime | date:'shortTime' }}</p>
+                    <p><strong>Arrival:</strong> {{ departureFlight.arrivalTime | date:'shortTime' }}</p>
+                    <p><strong>Price:</strong> <span class="fs-4 text-primary">₹{{ departureFlight.price }}</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="returnFlight">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="mb-4">Return Flight</h3>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>From:</strong> {{ returnFlight.origin }}</p>
+                    <p><strong>To:</strong> {{ returnFlight.destination }}</p>
+                    <p><strong>Date:</strong> {{ returnFlight.departureDate | date:'mediumDate' }}</p>
+                  </div>
+                  <div class="col-md-6">
+                    <p><strong>Departure:</strong> {{ returnFlight.departureTime | date:'shortTime' }}</p>
+                    <p><strong>Arrival:</strong> {{ returnFlight.arrivalTime | date:'shortTime' }}</p>
+                    <p><strong>Price:</strong> <span class="fs-4 text-primary">₹{{ returnFlight.price }}</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+          <!-- Reviews Tab -->
+          <div *ngSwitchCase="'reviews'">
+            <div class="mb-5">
+              <h3 class="mb-4" style="color: #000000">Package Reviews</h3>
+              <h4 class="mb-3" style="color: #000000">Your Review</h4>
+                <ng-container *ngIf="existingReview; else reviewForm"></ng-container>
+              <ng-template #reviewForm>
+                <ng-container *ngIf="userId; else loginToReview">
+                  <app-submit-reviews
+                    [hotelId]="packageId"
+                    [isPackageReview]="true"
+                    (reviewSubmitted)="handleReviewSubmitted()"
+                  ></app-submit-reviews>
+                </ng-container>
+                <ng-template #loginToReview>
+                  <div class="alert alert-info">Login to submit a review.</div>
+                </ng-template>
+              </ng-template>
+            </div>
+            <div class="mt-5">
+              <h4 class="mb-3" style="color: #000000">All Reviews</h4>
+              <ng-container *ngIf="reviewsLoading">
+                <div class="text-center">Loading reviews...</div>
+              </ng-container>
+              <ng-container *ngIf="!reviewsLoading && packageReviews.length === 0">
+                <div class="text-center">No reviews yet.</div>
+              </ng-container>
+              <ng-container *ngIf="!reviewsLoading && packageReviews.length > 0">
+                <div class="mt-4">
+                  <div *ngFor="let review of packageReviews" class="card mb-3">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                          <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-circle text-secondary me-2"></i>
+                            <span class="text-muted">Anonymous User</span>
+                          </div>
+                          <ng-container *ngFor="let color of generateStars(review.rating)">
+                            <i class="bi bi-star-fill" [style.color]="color" style="margin-right: 2px;"></i>
+                          </ng-container>
+                        </div>
+                        <small class="text-muted">{{ review.createdAt | date:'mediumDate' }}</small>
+                      </div>
+                      <p class="mb-0">{{ review.comment }}</p>
+                    </div>
+                  </div>
+                </div>
+               </ng-container>
+            </div>
+          </div>
+
+          <!-- Itinerary Tab -->
+          <div *ngSwitchCase="'itinerary'">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="mb-4" style="color: #000000">Itinerary Details</h3>
+                <ng-container *ngIf="packageDetails?.itineraryNotes?.length > 0; else noItinerary">
+                  <div class="itinerary-timeline">
+                    <div *ngFor="let note of packageDetails.itineraryNotes; let i = index" class="timeline-item mb-4">
+                      <div class="timeline-content p-3" style="background-color: #f8f9fa; border-radius: 8px;">
+                        {{ note }}
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+                <ng-template #noItinerary>
+                  <p class="text-muted">No itinerary details available for this package.</p>
+                </ng-template>
+              </div>
+            </div>
+          </div>
+        </div>
+      

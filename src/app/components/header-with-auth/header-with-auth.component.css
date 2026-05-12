@@ -1,0 +1,12 @@
+.header-nav {
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+  padding: 16px 0;
+}
+
+.brand-text {
+  font-size: 1.3rem;
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}

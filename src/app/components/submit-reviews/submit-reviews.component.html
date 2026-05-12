@@ -1,0 +1,51 @@
+
+<div class="review-form-container">
+  <h4 class="mb-3">Submit Your Review</h4>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="error = ''"></button>
+  </div>
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    Review submitted successfully!
+    <button type="button" class="btn-close" aria-label="Close" (click)="success = false"></button>
+  </div>
+  <form (ngSubmit)="handleSubmit()" #reviewForm="ngForm">
+    <div class="mb-4">
+      <div class="d-flex align-items-center mb-2">
+        <label class="me-3 mb-0">Rating:</label>
+        <div class="star-rating d-flex">
+          <ng-container *ngFor="let star of stars; let i = index">
+            <span
+              class="star me-1"
+              [ngStyle]="{'color': (i + 1) <= (hover || rating) ? '#ffc107' : '#e4e5e9', 'cursor': 'pointer', 'font-size': '24px'}"
+              (click)="setRating(i + 1)"
+              (mouseenter)="setHover(i + 1)"
+              (mouseleave)="setHover(0)"
+            >&#9733;</span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="reviewText">Your Review:</label>
+      <textarea
+        id="reviewText"
+        class="form-control"
+        rows="4"
+        [(ngModel)]="comment"
+        name="comment"
+        placeholder="Share your experience..."
+        required
+      ></textarea>
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="loading || rating === 0"
+    >
+      {{ loading ? 'Submitting...' : 'Submit Review' }}
+    </button>
+  </form>
+</div>

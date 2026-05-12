@@ -1,0 +1,64 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center" routerLink="/home">
+      <img src="assets/LOGO.svg" alt="Travel Booking Logo" style="width: 50px; height: 50px; margin-right: 10px;" />
+      <span class="brand-text">
+        <span style="color: #f3b012;">Travel</span><span style="color: #1ABC9C;">Booking</span>
+      </span>
+    </a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNav"
+      aria-controls="navbarNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#"
+            id="navbarDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            ☰
+          </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li>
+                <a class="dropdown-item" [routerLink]="'/bookings'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                  My Bookings
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" [routerLink]="'/mypayments'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                  My Payments
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" [routerLink]="'/profile'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                  Profile
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" [routerLink]="'/support'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                  Support
+                </a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button class="dropdown-item" (click)="handleLogout()">Logout</button>
+              </li>
+            </ul>
+
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,116 @@
+<div class="hotel-list-wrapper" style="background-color: #FDEFE1; min-height: 100vh">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 style="color: #000000">
+        Hotels in {{ searchLocation }}
+      </h2>
+    </div>
+
+    <div class="row">
+      <!-- Filter Sidebar -->
+      <div class="col-md-3 mb-4">
+        <div class="card" style="background-color: rgba(255, 255, 255, 0.8)">
+          <div class="card-body">
+            <app-filter-component
+              [sortBy]="sortBy"
+              (onSortChange)="onSortChange($event)"
+              [selectedType]="selectedType"
+              (onTypeChange)="onTypeChange($event)"
+              [types]="hotelTypes">
+            </app-filter-component>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel List -->
+      <div class="col-md-9">
+        <div *ngIf="loading" class="text-center p-5">
+          Loading hotels...
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+
+        <div *ngIf="!loading && !error && filteredHotels.length === 0" class="text-center p-5 bg-white rounded">
+          <h4>No hotels found matching your criteria.</h4>
+          <p class="text-muted">Try adjusting your filters or search for a different location.</p>
+        </div>
+
+        <div class="row" *ngIf="!loading && !error && filteredHotels.length > 0">
+          <div class="col-12 mb-4" *ngFor="let hotel of filteredHotels">
+            <div class="card" style="background-color: rgba(255, 255, 255, 0.8)">
+              <div class="row g-0">
+                <div class="col-12 col-md-4 col-lg-3">
+                  <div [ngStyle]="{ height: '250px' }">
+                    <img
+                      *ngIf="hotelImages[hotel.hotelId]"
+                      [src]="'data:' + hotelImages[hotel.hotelId]?.contentType + ';base64,' + hotelImages[hotel.hotelId]?.imageData"
+                      [alt]="hotel.hotelName"
+                      style="width: 100%; height: 100%; object-fit: cover; border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem"
+                    />
+                    <div *ngIf="!hotelImages[hotel.hotelId]" 
+                         class="bg-light d-flex align-items-center justify-content-center"
+                         style="height: 250px; border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem">
+                      <span class="text-muted">No Image</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-8 col-lg-9">
+                  <div class="card-body h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                      <div>
+                        <h3 class="h4 mb-2">{{ hotel.hotelName }}</h3>
+                        <div class="d-flex align-items-center text-muted mb-2">
+                          <!-- <fa-icon [icon]="'map-marker-alt'" class="me-2"></fa-icon> -->
+                           <mat-icon class="me-2">location_on</mat-icon>
+
+                          <span>{{ hotel.location }}</span>
+                        </div>
+                      </div>
+
+                      <div *ngIf="hotelRatings[hotel.hotelId] !== undefined" class="bg-light px-3 py-2 rounded-pill">
+                        
+                        <mat-icon 
+                            *ngFor="let star of [1,2,3,4,5]" 
+                            [ngStyle]="{ color: hotelRatings[hotel.hotelId] >= star ? '#ffc107' : '#e4e5e9', marginRight: '2px' }">
+                            star
+                        </mat-icon>
+                        
+                        <span class="ms-1">({{ hotelRatings[hotel.hotelId]?.toFixed(1) }})</span>
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <span class="badge bg-info me-2">{{ hotel.type }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="text-muted">Price Range</div>
+                        <div class="fs-5 fw-bold" style="color: #1ABC9C">
+                          ₹{{ hotel.lowerCost }} - ₹{{ hotel.upperCost }}
+                        </div>
+                      </div>
+                      <button 
+                        class="btn"
+                        (click)="viewHotelDetails(hotel.hotelId)"
+                        style="background-color: #F39C12; color: white">
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- /col-md-9 -->
+    </div> <!-- /row -->
+  </div> <!-- /container -->
+
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,63 @@
+<div class="register-page" style="display: flex; flex-direction: column; min-height: 100vh; background-color: #FDEFE1; font-family: sans-serif;">
+  <app-header></app-header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 32px;">
+    <div style="width: 100%; max-width: 400px;">
+      <div style="background-color: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);">
+        <div style="padding: 32px;">
+          <h2 style="color: #333; font-size: 24px; font-weight: 600; margin-bottom: 32px; text-align: center;">Register</h2>
+
+          <form (ngSubmit)="handleSubmit()" novalidate>
+            <div *ngIf="message" style="background-color: #D4EDDA; color: #155724; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 14px; text-align: center;">
+              {{ message }}
+            </div>
+
+            <div *ngIf="error" style="background-color: #FDEDEC; color: #E74C3C; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 14px; text-align: center;">
+              {{ error }}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <label for="name" style="display: block; color: #333; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Name:</label>
+              <input type="text" id="name" [(ngModel)]="name" name="name" required placeholder="Enter your name"
+                [disabled]="loading" style="width: 100%; padding: 12px; border: 1px solid #CCC; border-radius: 8px;" />
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <label for="email" style="display: block; color: #333; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Email:</label>
+              <input type="email" id="email" [(ngModel)]="email" name="email" required placeholder="Enter your email"
+                [disabled]="loading" style="width: 100%; padding: 12px; border: 1px solid #CCC; border-radius: 8px;" />
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <label for="password" style="display: block; color: #333; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Password:</label>
+              <input type="password" id="password" [(ngModel)]="password" name="password" required placeholder="Enter your password"
+                (input)="handlePasswordChange($any($event.target).value)" [disabled]="loading" style="width: 100%; padding: 12px; border: 1px solid #CCC; border-radius: 8px;" />
+            </div>
+
+            <div style="margin-bottom: 24px;">
+              <label for="confirmPassword" style="display: block; color: #333; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Confirm Password:</label>
+              <input type="password" id="confirmPassword" [(ngModel)]="confirmPassword" name="confirmPassword" required
+                placeholder="Confirm your password" (input)="handleConfirmPasswordChange($any($event.target).value)"
+                [disabled]="loading" style="width: 100%; padding: 12px; border: 1px solid #CCC; border-radius: 8px;" />
+            </div>
+
+      <button
+        type="submit"
+        [disabled]="loading"
+        [style.opacity]="loading ? '0.7' : '1'"
+        style="width: 100%; background-color: #5A67D8; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer;">
+        {{ loading ? 'Registering...' : 'Register' }}
+      </button>
+            
+          </form>
+
+          <div style="text-align: center; margin-top: 24px;">
+            <p style="color: #333; font-size: 14px;">Already have an account? Use the Login button above.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

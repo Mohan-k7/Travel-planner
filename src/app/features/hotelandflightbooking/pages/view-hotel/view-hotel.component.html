@@ -1,0 +1,143 @@
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <!-- Hotel Name -->
+    <h1 class="display-4 mb-4 text-center" style="color: #000000;">{{ hotel?.hotelName }}</h1>
+
+    <!-- Image Carousel -->
+    <div class="mb-5">
+      <ngb-carousel *ngIf="hotelImages.length > 0" [interval]="0">
+        <ng-template ngbSlide *ngFor="let image of hotelImages; let i = index">
+          <img
+            [src]="'data:' + image.contentType + ';base64,' + image.imageData"
+            class="d-block w-100"
+            alt="Hotel view {{ i + 1 }}"
+            style="height: 400px; object-fit: cover;"
+          />
+        </ng-template>
+      </ngb-carousel>
+    </div>
+
+    <!-- Hotel Details -->
+    <div class="mb-5">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Type:</strong> {{ hotel?.type }}</p>
+          <p><strong>Location:</strong> {{ hotel?.location }}</p>
+          <div class="mb-3">
+            <strong>Rating:</strong>
+            <div class="d-flex align-items-center mt-1">
+              <ng-container *ngFor="let star of renderStars(averageRating); let i = index">
+                <i class="bi bi-star-fill me-1" [style.color]="star === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+              </ng-container>
+              <span class="ms-2">({{ averageRating.toFixed(1) }})</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Price Range:</strong></p>
+          <p class="fs-5" style="color: #1ABC9C;">
+            ₹{{ hotel?.lowerCost }} - ₹{{ hotel?.upperCost }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Rooms -->
+    <h3 class="mb-4" style="color: #000000;">Available Rooms</h3>
+    <div class="mb-5">
+      <div *ngFor="let room of rooms" class="card mb-4">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-8">
+              <h4 class="mb-3" style="color: #000000;">{{ room.roomName }}</h4>
+              <div class="row">
+                <div class="col-md-6">
+                  <p>🏠 {{ room.roomType }}</p>
+                  <p>👥 {{ room.maxOccupancy }} persons</p>
+                  <p>🍽️ {{ room.foodOption }}</p>
+                  <p>
+                    💰 <span class="fs-5 ms-2" style="color: #1ABC9C;">₹{{ room.pricePerNight }}</span>
+                  </p>
+                </div>
+                <div class="col-md-6">
+                  <p>✨ <strong>Amenities:</strong></p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span *ngFor="let amenity of room.ammenities" class="badge bg-light text-dark border">
+                      {{ amenity }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-center justify-content-end">
+              <button class="btn btn-primary btn-lg" (click)="handleViewRoom(room.roomId)">
+                View Room
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hotel Reviews -->
+    <div class="mt-5">
+      <h3 class="mb-4" style="color: #000000;">Hotel Reviews</h3>
+
+      <!-- Your Review -->
+      <div class="mb-5">
+        <h4 class="mb-3" style="color: #000000;">Your Review</h4>
+        <ng-container *ngIf="!existingReview">
+          <app-submit-reviews
+            [hotelId]="hotelId"
+            (reviewSubmitted)="handleReviewSubmitted()"
+          ></app-submit-reviews>
+        </ng-container>
+
+        <div *ngIf="existingReview" class="card">
+          <div class="card-body" style="background-color: rgba(255,255,255,0.7)">
+            <h4 class="mb-3">Your Review</h4>
+            <div class="d-flex align-items-center mb-2">
+              <strong class="me-2">Rating:</strong>
+              <ng-container *ngFor="let star of renderStars(existingReview.rating)">
+                <i class="bi bi-star-fill me-1" [style.color]="star === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+              </ng-container>
+            </div>
+            <strong>Your Comment:</strong>
+            <p class="mt-2 mb-0">{{ existingReview.comment }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Reviews -->
+      <div class="mt-5">
+        <h4 class="mb-3" style="color: #000000;">All Reviews</h4>
+        <div *ngIf="reviewsLoading" class="text-center">Loading reviews...</div>
+        <div *ngIf="!reviewsLoading && hotelReviews.length === 0" class="text-center">No reviews yet.</div>
+
+        <div *ngFor="let review of hotelReviews" class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="d-flex align-items-center mb-2">
+                  <i class="bi bi-person-circle text-secondary me-2"></i>
+                  <span class="text-muted">Anonymous User</span>
+                </div>
+                <ng-container *ngFor="let star of renderStars(review.rating)">
+                  <i class="bi bi-star-fill me-1" [style.color]="star === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+                </ng-container>
+              </div>
+              <small class="text-muted">
+                {{ review.reviewDate | date: 'mediumDate' }}
+              </small>
+            </div>
+            <p class="mb-0">{{ review.comment }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

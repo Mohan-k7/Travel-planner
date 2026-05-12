@@ -1,0 +1,29 @@
+<mat-card class="mb-4">
+  <mat-card-content>
+    <h5 class="mb-3">{{ title }}</h5>
+
+    <!-- Sort by Price -->
+    <div class="mb-4">
+      <label><strong>Sort by Price</strong></label>
+        <select class="form-select" [ngModel]="sortBy" (ngModelChange)="onSortChange.emit($event)">
+          <option value="">No sorting</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+    </div>
+
+    <!-- Filter by Type -->
+    <div class="mb-4">
+      <label><strong>Hotel Type</strong></label>
+<select
+  class="form-select"
+  [(ngModel)]="selectedType"
+  (ngModelChange)="emitSelectedType($event)"
+>
+  <option *ngFor="let type of types" [value]="type">
+    {{ type }}
+  </option>
+</select>
+    </div>
+  </mat-card-content>
+</mat-card>

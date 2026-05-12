@@ -1,0 +1,125 @@
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <!-- Loading Spinner -->
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner-border" role="status"></div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-danger text-center">{{ error }}</div>
+
+    <!-- Flight Details -->
+    <div *ngIf="!loading && flight">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0" style="color: #000000;">Flight Details</h2>
+        <div>
+          <div *ngIf="checkoutError" class="alert alert-danger mb-3">{{ checkoutError }}</div>
+          <button class="btn btn-primary btn-lg" (click)="handleBookNow()" [disabled]="isProcessing">
+            <span *ngIf="isProcessing">
+              <span class="spinner-border spinner-border-sm me-2"></span>Processing...
+            </span>
+            <span *ngIf="!isProcessing">Book Now</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-airplane text-primary me-2 fs-4"></i>
+              <h3 class="mb-0" style="color: #000000;">{{ flight.companyName }}</h3>
+            </div>
+            <div *ngIf="averageRating > 0" class="bg-light px-3 py-2 rounded-pill">
+              <div class="d-flex align-items-center">
+                <ng-container *ngFor="let state of renderStars(averageRating); let i = index">
+                  <i class="bi bi-star-fill me-1" [style.color]="state === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+                </ng-container>
+                <span class="ms-2">({{ averageRating.toFixed(1) }})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <i class="bi bi-geo-alt text-danger me-2"></i>
+                <strong>From:</strong> {{ flight.origin }}
+              </div>
+              <div class="mb-3">
+                <i class="bi bi-geo-alt-fill text-success me-2"></i>
+                <strong>To:</strong> {{ flight.destination }}
+              </div>
+              <div class="mb-3">
+                <i class="bi bi-calendar text-info me-2"></i>
+                <strong>Date:</strong> {{ flight.departureDate | date: 'mediumDate' }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <i class="bi bi-clock text-warning me-2"></i>
+                <strong>Departure:</strong> {{ flight.departureTime | date: 'shortTime' }}
+              </div>
+              <div class="mb-3">
+                <i class="bi bi-clock text-warning me-2"></i>
+                <strong>Arrival:</strong> {{ flight.arrivalTime | date: 'shortTime' }}
+              </div>
+              <div class="mb-3">
+                <i class="bi bi-currency-rupee text-success me-2"></i>
+                <strong>Price:</strong> <span class="fs-4 text-success">₹{{ flight.price }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Section -->
+      <div class="mt-5">
+        <h3 class="mb-4" style="color: #000000;">Flight Reviews</h3>
+
+        <!-- User's Review -->
+        <div class="mb-5">
+          <h4 class="mb-3" style="color: #000000;">Your Review</h4>
+          <app-submit-reviews
+            *ngIf="!existingReview"
+            [hotelId]="flightId"
+            [isFlightReview]="true"
+            (reviewSubmitted)="handleReviewSubmitted()"
+          ></app-submit-reviews>
+
+          <div *ngIf="existingReview" class="card">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <strong class="me-2">Rating:</strong>
+                <ng-container *ngFor="let state of renderStars(existingReview.rating); let i = index">
+                  <i class="bi bi-star-fill me-1" [style.color]="state === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+                </ng-container>
+              </div>
+              <strong>Your Comment:</strong>
+              <p class="mt-2 mb-0">{{ existingReview.comment }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- All Reviews -->
+        <div class="mt-5">
+          <h4 class="mb-3" style="color: #000000;">All Reviews</h4>
+
+          <div *ngIf="reviewsLoading" class="text-center">Loading reviews...</div>
+          <div *ngIf="!reviewsLoading && flightReviews.length === 0" class="text-center">No reviews yet.</div>
+
+          <div *ngFor="let review of flightReviews" class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <strong class="me-2">Rating:</strong>
+                <ng-container *ngFor="let state of renderStars(review.rating); let i = index">
+                  <i class="bi bi-star-fill me-1" [style.color]="state === 'filled' ? '#ffc107' : '#e4e5e9'"></i>
+                </ng-container>
+              </div>
+              <strong>Comment:</strong>
+              <p class="mt-2 mb-0">{{ review.comment }}</p>
+              <div class="text-muted mt-1" style="font-size: 0.9em;">By: {{ review.userName || 'Anonymous' }}</div>
+            </div>
+          </div>

@@ -1,0 +1,38 @@
+<div class="bg-light min-vh-100">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <h3 class="mb-4 text-dark">Ticket Details</h3>
+
+    <ng-container *ngIf="loading">
+      <div class="text-center">
+        <div class="spinner-border" role="status"></div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading">
+      <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+
+      <div *ngIf="ticket" class="card shadow">
+        <div class="card-body">
+          <h5 class="card-title text-dark">Ticket #{{ ticket.ticketId }}</h5>
+          <p class="card-text">
+            <strong>Issue:</strong> {{ ticket.issue }}<br />
+            <strong>Status:</strong> {{ ticket.status }}<br />
+            <strong>Agent Response:</strong>
+            <div class="border p-3 rounded bg-light mt-2">
+              <ng-container *ngIf="ticket.agentResponse; else noResponse">
+                {{ ticket.agentResponse }}
+              </ng-container>
+              <ng-template #noResponse>
+                <span class="fst-italic text-muted">Awaiting response...</span>
+              </ng-template>
+            </div>
+          
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,54 @@
+<div class="profile-page" style="background-color: #FDEFE1; min-height: 100vh; display: flex; flex-direction: column;">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5 flex-grow-1">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="mb-0" style="color: #000000;">My Profile</h2>
+          <button *ngIf="!isEditing" class="btn btn-primary" (click)="handleEdit()">Edit Profile</button>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+        <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+        <form (ngSubmit)="handleSubmit()">
+          <div class="mb-3">
+            <label>Name</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="profile.name"
+              name="name"
+              [disabled]="!isEditing"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Email</label>
+            <input
+              type="email"
+              class="form-control"
+              [(ngModel)]="profile.email"
+              name="email"
+              [disabled]="!isEditing"
+              required
+            />
+          </div>
+
+          <div *ngIf="isEditing" class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="loading">
+              {{ loading ? 'Saving...' : 'Save Changes' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="handleCancel()" [disabled]="loading">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

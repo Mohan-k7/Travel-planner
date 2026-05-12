@@ -1,0 +1,76 @@
+<!-- src/app/features/payments/pages/payment-list/payment-list.component.html -->
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+  <div class="container py-5">
+    <h2 class="mb-4" style="color: #000000;">My Payments</h2>
+
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ error }}
+      <button type="button" class="btn-close" aria-label="Close" (click)="error = null"></button>
+    </div>
+
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && payments.length === 0" class="text-center py-4">
+      <p>No payments found.</p>
+    </div>
+
+    <div *ngIf="!loading && payments.length > 0" class="row">
+      <div class="col-12 mb-3" *ngFor="let payment of payments">
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-8">
+                <h5 class="mb-3">Transaction ID: {{ payment.transactionId }}</h5>
+                <div class="d-flex flex-column gap-2">
+                  <p class="mb-1">
+                    <strong>Payment Method:</strong> {{ payment.paymentMethod }}
+                  </p>
+                  <p class="mb-1">
+                    <strong>Status:</strong>
+                    <span class="badge"
+                      [ngClass]="{
+                        'bg-success': payment.paymentStatus === 'SUCCESS',
+                        'bg-warning': payment.paymentStatus === 'PENDING',
+                        'bg-danger': payment.paymentStatus !== 'SUCCESS' && payment.paymentStatus !== 'PENDING'
+                      }">
+                      {{ payment.paymentStatus }}
+                    </span>
+                  </p>
+                  <p class="mb-1">
+                    <strong>Date:</strong> {{ formatDate(payment.paymentTimestamp) }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="d-flex flex-column align-items-md-end h-100">
+                  <h4 style="color: #1ABC9C;" class="mb-auto">
+                    ₹{{ payment.amount }}
+                  </h4>
+                  <button
+                    *ngIf="payment.paymentStatus === 'SUCCESS'"
+                    class="btn"
+                    [ngStyle]="{ backgroundColor: '#1ABC9C', borderColor: '#1ABC9C', marginTop: '1rem', color: '#fff' }"
+                    (click)="handleDownloadInvoice(payment.paymentId)"
+                    [disabled]="processingInvoice && selectedPayment === payment.paymentId"
+                  >
+                    <ng-container *ngIf="processingInvoice && selectedPayment === payment.paymentId; else downloadText">
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      Processing...
+                    </ng-container>
+                    <ng-template #downloadText>Download Invoice</ng-template>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>

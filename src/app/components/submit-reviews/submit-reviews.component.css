@@ -1,0 +1,14 @@
+/* src/app/components/submit-reviews/submit-reviews.component.css */
+.review-form-container {
+  padding: 20px;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.star-rating {
+  display: flex;
+  align-items: center;
+}
+.star {
+  transition: color 200ms;
+}

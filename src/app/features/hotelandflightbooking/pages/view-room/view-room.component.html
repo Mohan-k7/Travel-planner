@@ -1,0 +1,93 @@
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner-border" role="status"></div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="text-center text-danger">{{ error }}</div>
+
+    <!-- Room Details -->
+    <div *ngIf="!loading && room">
+      <h1 class="display-4 mb-4 text-center" style="color: #000000;">{{ room.roomName }}</h1>
+
+      <!-- Image Carousel -->
+      <div class="mb-5">
+        <ngb-carousel [interval]="0">
+          <ng-template ngbSlide *ngFor="let image of roomImages; let i = index">
+            <img
+              class="d-block w-100"
+              [src]="'data:' + image.contentType + ';base64,' + image.imageData"
+              [alt]="'Room view ' + (i + 1)"
+              style="height: 400px; object-fit: cover;"
+            />
+          </ng-template>
+        </ngb-carousel>
+      </div>
+
+      <div class="card mb-5">
+        <div class="card-body">
+          <h2 class="mb-4" style="color: #000000;">Room Details</h2>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded">
+                <h3 class="h5 mb-4" style="color: #000000;">Basic Information</h3>
+                <div class="d-flex flex-column gap-3">
+                  <p>🏠 <strong>Room Type:</strong> {{ room.roomType }}</p>
+                  <p>👥 <strong>Max Occupancy:</strong> {{ room.maxOccupancy }} persons</p>
+                  <p>🍽️ <strong>Food Option:</strong> {{ room.foodOption }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <h3 class="h5 mb-4" style="color: #000000;">Pricing</h3>
+                  <p>
+                    💰 <strong>Price per Night:</strong>
+                    <span class="fs-3 ms-2" style="color: #1ABC9C;">₹{{ room.pricePerNight }}</span>
+                  </p>
+                </div>
+
+                <div>
+                  <h3 class="h5 mb-3" style="color: #000000;">Amenities</h3>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span
+                      *ngFor="let amenity of room.ammenities"
+                      class="badge bg-white text-dark border"
+                      style="padding: 8px 12px; font-size: 0.9rem;"
+                    >
+                      ✨ {{ amenity }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout Button -->
+          <div class="mt-4 text-center">
+            <div *ngIf="checkoutError" class="alert alert-danger mb-3">{{ checkoutError }}</div>
+            <button
+              class="btn btn-primary btn-lg px-5"
+              [disabled]="isProcessing"
+              (click)="handleCheckout()"
+            >
+              <span *ngIf="isProcessing">
+                <span class="spinner-border spinner-border-sm me-2"></span>Processing...
+              </span>
+              <span *ngIf="!isProcessing">Proceed to Checkout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,41 @@
+<div class="bg-light min-vh-100">
+  <app-main-header></app-main-header>
+
+  <div class="container py-5">
+    <h3 class="mb-4 text-dark">My Support Tickets</h3>
+
+    <ng-container *ngIf="loading">
+      <div class="text-center">
+        <div class="spinner-border" role="status"></div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading">
+      <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+
+      <div *ngIf="tickets.length === 0" class="text-muted">
+        No support tickets found.
+      </div>
+
+      <div *ngFor="let ticket of tickets" class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="card-title text-dark mb-2">Ticket #{{ ticket.ticketId }}</h5>
+          <p class="card-text">
+            <strong>Issue:</strong> {{ ticket.issue }}<br />
+            <strong>Status:</strong>
+            <span class="badge bg-{{ getBadgeColor(ticket.status) }}">
+              {{ ticket.status }}
+            </span>
+          </p>
+          <div class="text-end">
+            <button class="btn btn-outline-primary" (click)="trackTicket(ticket.ticketId)">
+              Track
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <app-footer></app-footer>
+</div>

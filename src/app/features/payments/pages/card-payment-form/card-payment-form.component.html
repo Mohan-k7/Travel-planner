@@ -1,0 +1,102 @@
+
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <app-main-header></app-main-header>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card p-4 shadow-lg">
+          <div class="card-body">
+            <h2 class="text-center mb-4">Pay with Card</h2>
+            <p *ngIf="paymentResponse" class="text-center mb-4 lead">
+              Amount: <strong>₹{{ paymentResponse.amount?.toFixed(2) }}</strong>
+            </p>
+            <form (ngSubmit)="handleSubmit()" #cardForm="ngForm">
+              <div class="mb-3">
+                <label>Card Number:</label>
+                <input
+                  type="text"
+                  name="cardNumber"
+                  class="form-control"
+                  [(ngModel)]="cardDetails.cardNumber"
+                  maxlength="19"
+                  required
+                  placeholder="1234 5678 9012 3456"
+                />
+              </div>
+              <div class="mb-3">
+                <label>Card Holder Name:</label>
+                <input
+                  type="text"
+                  name="cardHolderName"
+                  class="form-control"
+                  [(ngModel)]="cardDetails.cardHolderName"
+                  required
+                  placeholder="Name as on card"
+                />
+              </div>
+              <div class="row mb-3">
+                <div class="col-4">
+                  <label>Month</label>
+                  <input
+                    type="text"
+                    name="expiryMonth"
+                    class="form-control"
+                    [(ngModel)]="cardDetails.expiryMonth"
+                    placeholder="MM"
+                    maxlength="2"
+                    required
+                  />
+                </div>
+                <div class="col-4">
+                  <label>Year</label>
+                  <input
+                    type="text"
+                    name="expiryYear"
+                    class="form-control"
+                    [(ngModel)]="cardDetails.expiryYear"
+                    placeholder="YY"
+                    maxlength="2"
+                    required
+                  />
+                </div>
+                <div class="col-4">
+                  <label>CVV</label>
+                  <input
+                    type="password"
+                    name="cvv"
+                    class="form-control"
+                    [(ngModel)]="cardDetails.cvv"
+                    placeholder="123"
+                    maxlength="4"
+                    required
+                  />
+                </div>
+              </div>
+              <div *ngIf="validationError" class="alert alert-danger mb-3">
+                {{ validationError }}
+              </div>
+              <div class="d-grid gap-2">
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  [disabled]="localLoading"
+                >
+                  <span *ngIf="localLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ localLoading ? 'Processing...' : 'Pay Now' }}
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  (click)="goBack()"
+                >
+                  Back to Payment Methods
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>

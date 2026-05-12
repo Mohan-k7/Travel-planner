@@ -1,0 +1,162 @@
+<div class="home-page">
+  <app-main-header></app-main-header>
+
+  <div class="hero-section">
+    <div class="container">
+      <h1 class="text-center mb-4">{{ getHeadingText() }}</h1>
+      <div class="card search-card">
+        <div class="card-body">
+          <ul class="nav nav-tabs mb-4">
+            <li class="nav-item" (click)="key = 'hotel'">
+              <a class="nav-link" [class.active]="key === 'hotel'">
+                <i class="bi bi-building me-2"></i> Hotels
+              </a>
+            </li>
+            <li class="nav-item" (click)="key = 'flight'">
+              <a class="nav-link" [class.active]="key === 'flight'">
+                <i class="bi bi-airplane me-2"></i> Flights
+              </a>
+            </li>
+            <li class="nav-item" (click)="key = 'package'">
+              <a class="nav-link" [class.active]="key === 'package'">
+                <i class="bi bi-map me-2"></i> Packages
+              </a>
+            </li>
+          </ul>
+
+          <!-- Hotel Tab -->
+          <form *ngIf="key === 'hotel'" (ngSubmit)="handleHotelSearch()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>Location</label>
+                <input type="text" class="form-control" [(ngModel)]="location" name="location" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Check-in Date</label>
+                <input type="date" class="form-control" [(ngModel)]="checkIn" name="checkIn" required [min]="today()" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Check-out Date</label>
+                <input type="date" class="form-control" [(ngModel)]="checkOut" name="checkOut" required [min]="checkIn || today()" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Guests</label>
+                <input type="number" class="form-control" [(ngModel)]="guests" name="guests" min="1" />
+              </div>
+            </div>
+            <div class="text-center mt-3">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-search me-2"></i> Search Hotels
+              </button>
+            </div>
+          </form>
+
+          <!-- Flight Tab -->
+          <form *ngIf="key === 'flight'" (ngSubmit)="handleFlightSearch()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>From</label>
+                <input type="text" class="form-control" [(ngModel)]="flightOrigin" name="flightOrigin" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>To</label>
+                <input type="text" class="form-control" [(ngModel)]="flightDestination" name="flightDestination" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Departure Date</label>
+                <input type="date" class="form-control" [(ngModel)]="flightDepartureDate" name="flightDepartureDate" required [min]="today()" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Passengers</label>
+                <input type="number" class="form-control" [(ngModel)]="passengers" name="passengers" min="1" required />
+              </div>
+            </div>
+            <div class="text-center mt-3">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-search me-2"></i> Search Flights
+              </button>
+            </div>
+          </form>
+
+          <!-- Package Tab -->
+          <form *ngIf="key === 'package'" (ngSubmit)="handlePackageSearch()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>Origin</label>
+                <input type="text" class="form-control" [(ngModel)]="packageOrigin" name="packageOrigin" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Destination</label>
+                <input type="text" class="form-control" [(ngModel)]="packageDestination" name="packageDestination" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Departure Date</label>
+                <input type="date" class="form-control" [(ngModel)]="packageDepartureDate" name="packageDepartureDate" required [min]="today()" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Travelers</label>
+                <input type="number" class="form-control" [(ngModel)]="packageTravelers" name="packageTravelers" min="1" required />
+              </div>
+            </div>
+            <div class="text-center mt-3">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-search me-2"></i> Search Packages
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <div class="container py-5 services-section">
+    <h2 class="text-center mb-5">Our Services</h2>
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <div class="card service-card">
+          <div class="card-body text-center">
+            <i class="bi bi-airplane service-icon fs-2 mb-2"></i>
+            <h5 class="card-title">Flight Booking</h5>
+            <p class="card-text">Book flights to destinations worldwide with best prices and flexible options.</p>
+            <button class="btn btn-outline-primary" (click)="key = 'flight'">
+              <a class="nav-link" [class.active]="key === 'flight'">
+                <i class="bi bi-airplane me-2"></i> Search Flights
+              </a>
+              </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card service-card">
+          <div class="card-body text-center">
+            <i class="bi bi-building service-icon fs-2 mb-2"></i>
+            <h5 class="card-title">Hotel Booking</h5>
+            <p class="card-text">Find and book accommodations that suit your style and budget.</p>
+            <button class="btn btn-outline-primary" (click)="key = 'hotel'">
+              <a class="nav-link" [class.active]="key === 'hotel'">
+                <i class="bi bi-building me-2"></i> Search Hotels
+              </a>
+              </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card service-card">
+          <div class="card-body text-center">
+            <i class="bi bi-map service-icon fs-2 mb-2"></i>
+            <h5 class="card-title">Travel Packages</h5>
+            <p class="card-text">Discover curated travel packages for unforgettable experiences.</p>
+            <button class="btn btn-outline-primary" (click)="key = 'package'">
+              <a class="nav-link" [class.active]="key === 'package'">
+                <i class="bi bi-map me-2"></i> Search Packages
+              </a>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

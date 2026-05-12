@@ -1,0 +1,72 @@
+<app-main-header></app-main-header>
+
+<div style="background-color: #FDEFE1; min-height: 100vh;">
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="mb-0" style="color: #000000;">Available Flights</h2>
+      <select class="form-select w-auto" [(ngModel)]="sortBy" (change)="onSortChange(sortBy)">
+        <option value="">Sort by Price</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+    <div *ngIf="filteredFlights.length === 0 && !loading" class="alert alert-info">No flights found for your search criteria.</div>
+
+    <div *ngIf="loading" class="text-center mt-5">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
+    </div>
+
+    <div class="row">
+      <div class="col-12 mb-4" *ngFor="let flight of filteredFlights">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div class="d-flex align-items-center">
+                    <div class="me-3 text-primary">
+                      <i class="fa fa-plane" style="font-size: 24px;"></i>
+                    </div>
+                    <h5 class="mb-0">{{ flight.companyName }}</h5>
+                  </div>
+                  <div *ngIf="flightRatings[flight.flightId] !== undefined" class="bg-light px-3 py-2 rounded-pill">
+                    <span class="d-flex align-items-center">
+                      <ng-container *ngFor="let color of renderStars(flightRatings[flight.flightId]); let i = index">
+                        <i class="fa fa-star me-1" [style.color]="color" style="font-size: 16px;"></i>
+                      </ng-container>
+                      <span class="ms-1">({{ flightRatings[flight.flightId].toFixed(1) }})</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-2 text-danger"><strong>From:</strong> {{ flight.origin }}</div>
+                    <div class="mb-2 text-success"><strong>To:</strong> {{ flight.destination }}</div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-2 text-info"><strong>Date:</strong> {{ formatDate(flight.departureDate) }}</div>
+                    <div class="mb-2 text-warning"><strong>Time:</strong> {{ formatTime(flight.departureTime) }} - {{ formatTime(flight.arrivalTime) }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 d-flex flex-column justify-content-center align-items-center border-start">
+                <div class="text-center mb-3">
+                  <i class="fa fa-money-bill-wave text-success mb-2" style="font-size: 24px;"></i>
+                  <div><strong>Price</strong></div>
+                  <div class="fs-4" style="color: #1ABC9C;">₹{{ flight.price }}</div>
+                </div>
+                <button class="btn btn-primary w-100" (click)="handleViewDetails(flight.flightId)">
+                  View Details
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

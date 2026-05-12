@@ -1,0 +1,209 @@
+<div style="min-height: 100vh; display: flex; flex-direction: column; background-color: #FFF3E0;">
+  <app-agent-header></app-agent-header>
+  <main style="flex: 1; padding: 24px;">
+    <div class="container">
+      <h1 class="text-center mb-4" style="color: #000000;">Flight Management Dashboard</h1>
+
+      <!-- <div *ngIf="error" class="alert alert-danger" role="alert">
+        {{ error }}
+      </div> -->
+
+      <!-- Navigation Tabs -->
+      <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'flights'" (click)="activeTab = 'flights'">
+            My Flights
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'tickets'" (click)="activeTab = 'tickets'">
+            My Tickets
+          </button>
+        </li>
+      </ul>
+
+      <!-- Add Flight and Flights List Sections -->
+      <ng-container *ngIf="activeTab === 'flights'">
+        <!-- Add Flight Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 style="color: #000000;">Flight Management</h2>
+            <button class="btn btn-primary" (click)="showAddForm = !showAddForm">
+              {{ showAddForm ? 'Cancel' : 'Add New Flight' }}
+            </button>
+          </div>
+
+          <form [formGroup]="flightForm" (ngSubmit)="handleFlightSubmit()" *ngIf="showAddForm" class="mb-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Company Name</label>
+                  <input type="text" class="form-control" formControlName="companyName" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Origin</label>
+                  <input type="text" class="form-control" formControlName="origin" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Destination</label>
+                  <input type="text" class="form-control" formControlName="destination" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Departure Date</label>
+                  <input type="date" class="form-control" formControlName="departureDate" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Departure Time</label>
+                  <input type="datetime-local" class="form-control" formControlName="departureTime" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Arrival Time</label>
+                  <input type="datetime-local" class="form-control" formControlName="arrivalTime" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Price</label>
+                  <input type="number" class="form-control" formControlName="price" required min="0" step="0.01">
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4" [disabled]="loading">
+              {{ loading ? 'Adding...' : 'Add Flight' }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Flights List Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+          <h2 style="margin-bottom: 16px; color: #000000;">Your Flights</h2>
+          <div style="overflow-x: auto;">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Flight ID</th>
+                  <th>Company Name</th>
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Departure Date</th>
+                  <th>Departure Time</th>
+                  <th>Arrival Time</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let flight of flights">
+                  <td>{{ flight.flightId }}</td>
+                  <td>{{ flight.companyName }}</td>
+                  <td>{{ flight.origin }}</td>
+                  <td>{{ flight.destination }}</td>
+                  <td>{{ flight.departureDate | date }}</td>
+                  <td>{{ flight.departureTime | date:'medium' }}</td>
+                  <td>{{ flight.arrivalTime | date:'medium' }}</td>
+                  <td>₹{{ flight.price }}</td>
+                  <td>
+                    <button class="btn btn-primary btn-sm" (click)="handleViewBookings(flight.flightId)">
+                      View Bookings
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p *ngIf="flights.length === 0" class="text-center py-4 text-muted">No flights found.</p>
+          </div>
+        </div>
+
+        <!-- Bookings Section -->
+        <div *ngIf="selectedFlightId" style="background-color: white; border-radius: 8px; padding: 24px;">
+          <h2 style="margin-bottom: 16px; color: #000000;">
+            Flight Bookings
+          </h2>
+          <div style="overflow-x: auto;">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>User ID</th>
+                  <th>Booking Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let booking of bookings">
+                  <td>{{ booking.bookingId }}</td>
+                  <td>{{ booking.userId }}</td>
+                  <td>{{ booking.bookingDate | date }}</td>
+                  <td>₹{{ booking.totalAmount }}</td>
+                  <td>
+                    <span [class]="'badge ' + (booking.status === 'COMPLETED' ? 'bg-success' : 'bg-warning')">
+                      {{ booking.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p *ngIf="bookings.length === 0" class="text-center py-4 text-muted">No bookings found for this flight.</p>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Support Tickets Tab -->
+      <div *ngIf="activeTab === 'tickets'" class="bg-white rounded p-4">
+        <h2 class="mb-4" style="color: #000000;">Support Tickets</h2>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>User</th>
+                <th>Booking ID</th>
+                <th>Issue</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ticket of supportTickets">
+                <td>{{ ticket.ticketId }}</td>
+                <td>{{ ticket.userId }}</td>
+                <td>{{ ticket.bookingId }}</td>
+                <td>{{ ticket.issue }}</td>
+                <td>
+                  <span
+                    [class]="'badge ' + (ticket.status === 'RESOLVED' ? 'bg-success' : ticket.status === 'IN_PROGRESS' ? 'bg-warning' : ticket.status === 'CLOSED' ? 'bg-secondary' : 'bg-info')">
+                    {{ ticket.status }}
+                  </span>
+                </td>
+                <td>{{ ticket.createdDate | date }}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm" (click)="resolveTicket(ticket.ticketId)"
+                    [disabled]="ticket.status === 'CLOSED'">
+                    {{ ticket.status === 'CLOSED' ? 'Closed' : 'Resolve' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="supportTickets.length === 0" class="text-center py-4">
+            <p class="text-muted">No support tickets found.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

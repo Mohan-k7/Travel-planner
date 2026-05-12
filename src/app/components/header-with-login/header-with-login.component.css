@@ -1,0 +1,26 @@
+/* src/app/components/header-with-login/header-with-login.component.css */
+.header-nav {
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+  padding: 16px 0;
+}
+
+.brand-text {
+  font-size: 1.3rem;
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.login-btn {
+  background-color: #F39C12;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 32px;
+  font-size: 1rem;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}

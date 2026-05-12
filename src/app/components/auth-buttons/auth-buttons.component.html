@@ -1,0 +1,18 @@
+<!-- src/app/components/auth-buttons/auth-buttons.component.html -->
+<div class="auth-buttons">
+<button (click)="handleButtonClick()"
+        class="btn btn-primary"
+        (mouseover)="onPrimaryHover($event)"
+        (mouseout)="onPrimaryOut($event)">
+  <i class="material-icons">person</i> <!-- User icon -->
+  {{ buttonType === 'register' ? 'Register' : 'Login' }}
+</button>
+
+<button (click)="handleAgentClick()"
+        class="btn btn-primary"
+        (mouseover)="onAgentHover($event)"
+        (mouseout)="onAgentOut($event)">
+  <i class="material-icons">badge</i> <!-- Agent icon -->
+  I'm an Agent
+</button>
+</div>

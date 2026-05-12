@@ -1,0 +1,112 @@
+
+<div style="display: flex; flex-direction: column; min-height: 100vh; background-color: #FDEFE1; font-family: Arial, sans-serif;">
+  <app-header-with-login></app-header-with-login>
+
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 32px 0;">
+    <div style="width: 100%; max-width: 400px;">
+      <div style="background-color: white; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <div style="width: 100%; padding: 32px; border-radius: 16px; font-family: Arial, sans-serif;">
+          <h2 style="color: #333; font-family: Arial, sans-serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; text-align: center;">Agent Registration</h2>
+
+          <form [formGroup]="agentForm" (ngSubmit)="onSubmit()" novalidate>
+            <div *ngIf="success" style="background-color: #D4EDDA; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.875rem; text-align: center;">{{ success }}</div>
+            <div *ngIf="error" style="background-color: #FDEDEC; color: #E74C3C; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.875rem; text-align: center;">{{ error }}</div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Full Name:</label>
+              <input type="text" formControlName="name" placeholder="Enter your full name" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.get('name')?.invalid && agentForm.get('name')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ agentForm.get('name')?.errors?.['required'] ? 'Name is required' : '' }}
+                {{ agentForm.get('name')?.errors?.['minlength'] ? 'Minimum 2 characters' : '' }}
+                {{ agentForm.get('name')?.errors?.['maxlength'] ? 'Maximum 25 characters' : '' }}
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Email:</label>
+              <input type="email" formControlName="email" placeholder="Enter your email" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.get('email')?.invalid && agentForm.get('email')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ agentForm.get('email')?.errors?.['required'] ? 'Email is required' : '' }}
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Agent Type:</label>
+              <select formControlName="agentType" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;">
+                <option value="">Select agent type</option>
+                <option value="HotelAgent">Hotel Agent</option>
+                <option value="FlightAgent">Flight Agent</option>
+                <option value="TravelAgent">Travel Agent</option>
+              </select>
+              <div *ngIf="agentForm.get('agentType')?.invalid && agentForm.get('agentType')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                Agent type is required
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Company Name:</label>
+              <input type="text" formControlName="companyName" placeholder="Enter your company name" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.get('companyName')?.invalid && agentForm.get('companyName')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ agentForm.get('companyName')?.errors?.['required'] ? 'Company name is required' : '' }}
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Phone Number:</label>
+              <input type="tel" formControlName="phoneNumber" placeholder="Enter your phone number" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.get('phoneNumber')?.invalid && agentForm.get('phoneNumber')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                Phone number is required
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Business Address:</label>
+              <textarea formControlName="address" placeholder="Enter your business address" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none; resize: vertical;"></textarea>
+              <div *ngIf="agentForm.get('address')?.invalid && agentForm.get('address')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                Business address is required
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Password:</label>
+              <input type="password" formControlName="password" placeholder="Enter your password" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.get('password')?.invalid && agentForm.get('password')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                Password is required
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <label style="display: block; color: #333; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem;">Confirm Password:</label>
+              <input type="password" formControlName="confirmPassword" placeholder="Confirm your password" [disabled]="loading"
+                style="width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; color: #333; background-color: #fff; outline: none;" />
+              <div *ngIf="agentForm.errors?.['mismatch'] && agentForm.get('confirmPassword')?.touched" style="color: #E74C3C; font-size: 0.875rem; margin-top: 0.25rem;">
+                Passwords do not match
+              </div>
+            </div>
+
+            <button type="submit" [disabled]="loading"
+              style="width: 100%; background-color: #FF7F50; color: #fff; padding: 1rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color 0.3s ease;"
+              [style.opacity]="loading ? 0.7 : 1">
+              {{ loading ? 'Registering...' : 'Register as Agent' }}
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 1.5rem;">
+            <p style="color: #333; font-size: 0.875rem; margin: 0;">
+              Already registered? <a routerLink="/agent/login" style="color: #FF7F50; text-decoration: none; font-weight: 500;">Login here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>
